@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pyetësor nga GT</title>
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI', Arial;
+  height:100vh;
+  overflow:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+  background:black;
+}
+
+.bg{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background-image:url("https://images.unsplash.com/photo-1500375592092-40eb2168fd21");
+  background-size:cover;
+  background-position:center;
+  filter:blur(5px) brightness(0.6);
+  z-index:0;
+}
+
+.overlay{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.35);
+  z-index:1;
+}
+
+.rain{
+  position:absolute;
+  width:2px;
+  height:20px;
+  background:rgba(255,255,255,0.5);
+  top:-20px;
+  animation:fall linear infinite;
+  z-index:2;
+}
+
+@keyframes fall{
+  to{transform:translateY(100vh);}
+}
+
+.title{
+  position:absolute;
+  top:20px;
+  z-index:5;
+  font-size:26px;
+  font-weight:bold;
+  padding:10px 20px;
+  background:rgba(255,255,255,0.1);
+  backdrop-filter:blur(15px);
+  border-radius:12px;
+}
+
+.box{
+  position:relative;
+  z-index:5;
+  width:90%;
+  max-width:520px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(25px);
+  padding:30px;
+  border-radius:20px;
+  text-align:center;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  font-size:16px;
+}
+
+button{
+  margin-top:15px;
+  padding:12px 20px;
+  border:none;
+  border-radius:10px;
+  background:linear-gradient(135deg,#00c6ff,#7f00ff);
+  color:white;
+  cursor:pointer;
+}
+
+.result{
+  position:relative;
+  z-index:10;
+  width:90%;
+  max-width:520px;
+  background:rgba(255,255,255,0.1);
+  backdrop-filter:blur(30px);
+  padding:25px;
+  border-radius:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+<div class="overlay"></div>
+
+<div class="title">Pyetësor nga GT</div>
+
+<div class="box" id="quiz">
+  <h2 id="q">Kliko për të filluar</h2>
+  <input id="a" style="display:none"/>
+  <button onclick="next()">Vazhdo</button>
+</div>
+
+<script>
+
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwzkateorJIltFkeb-3H7y7ndIVb0Uifx_vHWz5UGXE3VrW-RsPgKXAs7td4E4rZeG7/exec";
+
+/* 🔥 PYETJET E REJA (SIÇ I KËRKEVE) */
+const questions = [
+  { text:"Si quheni? Pa hile🤝", type:"text" },
+  { text:"A do hapje nje adrese varikars 4 life ? (po eshte jo dhe jo eshte po)", type:"yesno" },
+  { text:"Okay po mos i kallzo kujt ?", type:"yesno" },
+  { text:"A jeni pederast ? (po eshte jo dhe jo eshte po)", type:"yesno" },
+  { text:"A i keni treguar te shtepise se jeni gay ?", type:"yesno" },
+  { text:"Neqoftese po cfare reagimi paten ? (tregohu i sinqert)", type:"text" }
+];
+
+let answers=[];
+let i=-1;
+let yes=0;
+let no=0;
+
+function next(){
+  let q=document.getElementById("q");
+  let a=document.getElementById("a");
+
+  if(i===-1){
+    i=0;
+    q.innerText=questions[i].text;
+    a.style.display="block";
+    return;
+  }
+
+  let val=a.value.trim();
+  if(!val) return;
+
+  let current=questions[i];
+
+  if(current.type==="yesno"){
+    val=val.toLowerCase();
+    if(val!=="po" && val!=="jo"){
+      alert("Vetëm PO ose JO!");
+      return;
+    }
+    if(val==="po") yes++;
+    if(val==="jo") no++;
+  }
+
+  answers.push(val);
+  a.value="";
+
+  i++;
+
+  if(i<questions.length){
+    q.innerText=questions[i].text;
+  } else {
+    finish();
+  }
+}
+
+function finish(){
+
+  // 🔥 DËRGIM NË GOOGLE SHEETS
+  fetch(SCRIPT_URL, {
+    method:"POST",
+    body: JSON.stringify({
+      answers: answers,
+      yes: yes,
+      no: no,
+      date: new Date().toISOString()
+    })
+  });
+
+  // 🔥 MESAZHI FINAL (SIÇ E DOJE)
+  document.getElementById("quiz").innerHTML =
+    `<h2>Quizi mbaroi 🥂</h2>`;
+}
+
+/* rain effect */
+for(let i=0;i<80;i++){
+  let r=document.createElement("div");
+  r.classList.add("rain");
+  r.style.left=Math.random()*100+"vw";
+  r.style.animationDuration=(0.5+Math.random()*1.5)+"s";
+  document.body.appendChild(r);
+}
+
+</script>
+
+</body>
+</html>
